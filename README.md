@@ -143,8 +143,8 @@ Set `OUTREACH_DEPARTMENT_ID` to a trusted department ID; the default denies acce
 The ignored `.env` can supply this value to the PowerShell launcher.
 
 `GET /api/auth/me` adds `canCreatePlacement` while preserving its existing fields.
-No placement offer controller or form is implemented yet. The POST authorization
-boundary is covered by a test-only controller. Production cannot create offers.
+Phase 2 established the authorization boundary. Phase 4 now implements the
+backend offer endpoints; a React placement form is still out of scope.
 
 Automatic email-only account merging is disabled. A pre-existing local account
 or legacy unbound Google account requires trusted reconciliation before linking;
@@ -157,10 +157,19 @@ before deployment. Tests use synthetic identities and an isolated in-memory DB.
 
 ## Phase 3 placement persistence
 
-The five ER entities and independent eligibility-filter persistence are implemented;
-no placement controller/service API or React form is added. See the
+The five ER entities and independent eligibility-filter persistence were introduced
+in Phase 3. See the
 [database design, conceptual diagram, ORM and upgrade guide](docs/phase-3-persistence.md).
 Production schema scripts are under `backend/sql/phase3`; synthetic INSERT fixtures
 are isolated under `backend/src/test/resources/sql` and must not be run on live data.
 Empty selections mean unrestricted per dimension; a null minimum grade means no
 minimum. `intake` stores the positive maximum intake. Grade scale is still unspecified.
+
+## Phase 4 placement backend API
+
+Verified Outreach employees can create offers with `POST /api/placements` and read
+`GET /api/placements/{id}`. Protected master options are available under
+`/api/placement-options/{organisations,domains,specialisations}`. See the
+[request/response contract, validation rules and error/demo guide](docs/phase-4-api.md).
+Creation requires the existing CSRF token and persists the complete offer atomically.
+The React placement form is not implemented yet.
