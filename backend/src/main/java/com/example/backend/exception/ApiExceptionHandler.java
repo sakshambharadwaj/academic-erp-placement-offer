@@ -29,7 +29,12 @@ public class ApiExceptionHandler {
         exception.getBindingResult().getFieldErrors().stream()
             .map(error -> error.getField() + ": " + error.getDefaultMessage())
             .collect(Collectors.joining("; "));
-    return ResponseEntity.badRequest().body(new ApiError("VALIDATION_ERROR", message));
+    var fields = new java.util.TreeMap<String, String>();
+    exception
+        .getBindingResult()
+        .getFieldErrors()
+        .forEach(e -> fields.putIfAbsent(e.getField(), e.getDefaultMessage()));
+    return ResponseEntity.badRequest().body(new ApiError("VALIDATION_ERROR", message, fields));
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -48,12 +53,69 @@ public class ApiExceptionHandler {
                 "REQUEST_REJECTED", ex.getReason() == null ? "Request rejected." : ex.getReason()));
   }
 
-  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-  public ResponseEntity<ApiError> handleIntegrity(
-      org.springframework.dao.DataIntegrityViolationException ex) {
+  @ExceptionHandler({
+    org.springframework.dao.DataIntegrityViolationException.class,
+    org.hibernate.exception.ConstraintViolationException.class
+  })
+  public ResponseEntity<ApiError> handleIntegrity(RuntimeException ex) {
     return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(new ApiError("DATA_CONFLICT", "The request conflicts with an existing record."));
   }
 
-  public record ApiError(String code, String message) {}
+  @ExceptionHandler(PlacementInputException.class)
+  public ResponseEntity<ApiError> placementInput(PlacementInputException e) {
+    return ResponseEntity.badRequest()
+        .body(new ApiError(e.getCode(), e.getMessage(), e.getFieldErrors()));
+  }
+
+  @ExceptionHandler(PlacementNotFoundException.class)
+  public ResponseEntity<ApiError> placementMissing(PlacementNotFoundException e) {
+    return ResponseEntity.status(404).body(new ApiError("PLACEMENT_NOT_FOUND", e.getMessage()));
+  }
+
+  @ExceptionHandler(
+      org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ApiError> invalidPath(Exception e) {
+    return ResponseEntity.badRequest()
+        .body(new ApiError("VALIDATION_ERROR", "Invalid path parameter."));
+  }
+
+  @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+  public ResponseEntity<ApiError> constraintValidation(
+      jakarta.validation.ConstraintViolationException e) {
+    return ResponseEntity.badRequest()
+        .body(new ApiError("VALIDATION_ERROR", "Invalid field values."));
+  }
+
+  @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+  public ResponseEntity<ApiError> denied(Exception e) {
+    return ResponseEntity.status(403).body(new ApiError("FORBIDDEN", "Access is denied."));
+  }
+
+  @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+  public ResponseEntity<ApiError> unauthenticated(Exception e) {
+    return ResponseEntity.status(401).body(new ApiError("UNAUTHENTICATED", "Sign in to continue."));
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ApiError> unexpected(Exception e) {
+    // Preserve framework 4xx statuses instead of turning routing/media errors into 500.
+    if (e instanceof org.springframework.web.ErrorResponse error) {
+      return ResponseEntity.status(error.getStatusCode())
+          .body(new ApiError("REQUEST_REJECTED", "Request could not be processed."));
+    }
+    return ResponseEntity.internalServerError()
+        .body(new ApiError("INTERNAL_ERROR", "An unexpected server error occurred."));
+  }
+
+  public record ApiError(
+      String code,
+      String message,
+      @com.fasterxml.jackson.annotation.JsonInclude(
+              com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+          java.util.Map<String, String> fieldErrors) {
+    public ApiError(String code, String message) {
+      this(code, message, null);
+    }
+  }
 }

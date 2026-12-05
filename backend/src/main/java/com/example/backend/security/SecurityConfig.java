@@ -41,6 +41,15 @@ public class SecurityConfig {
                     .access(
                         (auth, ctx) ->
                             new AuthorizationDecision(outreach.canCreatePlacement(auth.get())))
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/placements/*",
+                        "/api/placement-options/organisations",
+                        "/api/placement-options/domains",
+                        "/api/placement-options/specialisations")
+                    .access(
+                        (auth, ctx) ->
+                            new AuthorizationDecision(outreach.canCreatePlacement(auth.get())))
                     .requestMatchers("/api/**")
                     .denyAll()
                     .anyRequest()

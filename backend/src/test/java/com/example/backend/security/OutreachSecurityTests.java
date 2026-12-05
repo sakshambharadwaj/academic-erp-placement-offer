@@ -13,12 +13,8 @@ import java.util.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -31,7 +27,6 @@ import org.springframework.web.bind.annotation.*;
 @SpringBootTest(properties = "app.security.outreach-department-id=1")
 @AutoConfigureMockMvc
 @Transactional
-@Import(OutreachSecurityTests.ProbeConfig.class)
 class OutreachSecurityTests {
   @Autowired MockMvc mvc;
   @Autowired AccountService service;
@@ -44,26 +39,19 @@ class OutreachSecurityTests {
   private Department outreachDepartment;
   private static final String ISSUER = "https://accounts.google.com";
 
-  // Test-only controller proves the security boundary without adding offer functionality.
-  @TestConfiguration
-  static class ProbeConfig {
-    @Bean
-    Probe probe() {
-      return new Probe();
-    }
-  }
+  @Autowired OrganisationRepository organisations;
+  private Long organisationId;
 
-  @RestController
-  static class Probe {
-    @PostMapping("/api/placements")
-    @PreAuthorize("@outreachAuthorization.canCreatePlacement(authentication)")
-    public Map<String, Boolean> create() {
-      return Map.of("authorized", true);
-    }
+  private String offerBody() {
+    return "{\"organisationId\":"
+        + organisationId
+        + ",\"profile\":\"Engineer\",\"description\":\"Description\",\"domainIds\":[],\"specialisationIds\":[],\"maximumIntake\":1}";
   }
 
   @BeforeEach
   void setup() {
+    organisationId =
+        organisations.saveAndFlush(new Organisation("Security fixture", "Address")).getId();
     accounts.deleteAll();
     accounts.flush();
     employees.deleteAll();
@@ -101,7 +89,11 @@ class OutreachSecurityTests {
 
   @Test
   void anonymousDenied() throws Exception {
-    mvc.perform(post("/api/placements").with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .with(csrf()))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
   }
@@ -116,7 +108,12 @@ class OutreachSecurityTests {
                     "{\"email\":\"ordinary@example.edu\",\"password\":\"valid-password\",\"role\":\"ADMIN\",\"department\":1,\"employeeId\":1}"))
         .andExpect(status().isCreated());
     var session = login("ordinary@example.edu", "valid-password");
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
     mvc.perform(get("/api/auth/me").session(session))
         .andExpect(jsonPath("$.role").value("USER"))
@@ -130,6 +127,8 @@ class OutreachSecurityTests {
     service.setPassword("admin@example.edu", "valid-password");
     mvc.perform(
             post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
                 .session(login("admin@example.edu", "valid-password"))
                 .with(csrf()))
         .andExpect(status().isForbidden());
@@ -138,7 +137,13 @@ class OutreachSecurityTests {
   @Test
   void verifiedOutreachLocalSessionAllowedAndCourseWritesStillDenied() throws Exception {
     var session = linkedSession("employee@example.edu");
-    mvc.perform(post("/api/placements").session(session).with(csrf())).andExpect(status().isOk());
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
+        .andExpect(status().isCreated());
     mvc.perform(get("/api/auth/me").session(session))
         .andExpect(jsonPath("$.canCreatePlacement").value(true));
     mvc.perform(delete("/api/courses/1").session(session).with(csrf()))
@@ -165,8 +170,13 @@ class OutreachSecurityTests {
                 true));
     var oidc = new DefaultOidcUser(List.of(new SimpleGrantedAuthority("ROLE_USER")), token);
     var principal = new GoogleAccountPrincipal(oidc, a);
-    mvc.perform(post("/api/placements").with(oidcLogin().oidcUser(principal)).with(csrf()))
-        .andExpect(status().isOk());
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .with(oidcLogin().oidcUser(principal))
+                .with(csrf()))
+        .andExpect(status().isCreated());
     mvc.perform(
             post("/api/auth/password")
                 .with(oidcLogin().oidcUser(principal))
@@ -184,7 +194,12 @@ class OutreachSecurityTests {
     var a = accounts.findByEmail("revoked@example.edu").orElseThrow();
     a.setEmployee(null);
     accounts.saveAndFlush(a);
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
     assertNull(google(a.getEmail(), false).getEmployee());
     mvc.perform(get("/api/auth/me").session(session))
@@ -197,7 +212,12 @@ class OutreachSecurityTests {
     var employee = employees.findAllByEmailIgnoreCase("moved@example.edu").getFirst();
     employee.setDepartment(departments.saveAndFlush(new Department("Other", 20)));
     employees.saveAndFlush(employee);
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
   }
 
@@ -211,7 +231,12 @@ class OutreachSecurityTests {
     assertNull(a.getGoogleSubject());
     assertNull(a.getEmployee());
     assertEquals(AccountRole.USER, a.getRole());
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
   }
 
@@ -264,7 +289,11 @@ class OutreachSecurityTests {
   @Test
   void csrfAndUnknownApisDeniedAndLogoutWorks() throws Exception {
     var session = linkedSession("logout@example.edu");
-    mvc.perform(post("/api/placements").session(session))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
     mvc.perform(get("/api/unconfigured").session(session)).andExpect(status().isForbidden());
@@ -361,9 +390,11 @@ class OutreachSecurityTests {
     service.setPassword("admin@example.edu", "valid-password");
     mvc.perform(
             post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
                 .session(login("admin@example.edu", "valid-password"))
                 .with(csrf()))
-        .andExpect(status().isOk());
+        .andExpect(status().isCreated());
   }
 
   @Test
@@ -393,14 +424,24 @@ class OutreachSecurityTests {
     var employee = employees.findAllByEmailIgnoreCase("null-dept@example.edu").getFirst();
     employee.setDepartment(null);
     employees.saveAndFlush(employee);
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
     var a = accounts.findByEmail("null-dept@example.edu").orElseThrow();
     a.setEmployee(null);
     accounts.saveAndFlush(a);
     employees.delete(employee);
     employees.flush();
-    mvc.perform(post("/api/placements").session(session).with(csrf()))
+    mvc.perform(
+            post("/api/placements")
+                .contentType("application/json")
+                .content(offerBody())
+                .session(session)
+                .with(csrf()))
         .andExpect(status().isForbidden());
   }
 }

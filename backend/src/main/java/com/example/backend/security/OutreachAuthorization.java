@@ -18,6 +18,14 @@ public class OutreachAuthorization {
     this.departmentId = departmentId;
   }
 
+  /** Method-security entry point also handles calls outside an HTTP session. */
+  @Transactional(readOnly = true)
+  public boolean canCreatePlacement() {
+    return canCreatePlacement(
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication());
+  }
+
   @Transactional(readOnly = true)
   public boolean canCreatePlacement(Authentication auth) {
     if (auth == null
