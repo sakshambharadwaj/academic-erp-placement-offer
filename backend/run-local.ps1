@@ -15,7 +15,7 @@ foreach ($line in Get-Content -LiteralPath $EnvFile) {
 	}
 
 	if ($trimmedLine -notmatch '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
-		throw "Invalid line in environment file: $trimmedLine"
+		throw "Invalid environment-file entry; expected KEY=VALUE."
 	}
 
 	$key = $Matches[1]
@@ -53,6 +53,7 @@ $env:GOOGLE_CLIENT_ID = $settings['GOOGLE_CLIENT_ID']
 $env:GOOGLE_CLIENT_SECRET = $settings['GOOGLE_CLIENT_SECRET']
 $env:GOOGLE_REDIRECT_URI = $redirectUri
 $env:ADMIN_EMAILS = $adminEmailList -join ','
+$env:OUTREACH_DEPARTMENT_ID = $settings['OUTREACH_DEPARTMENT_ID']
 
 & .\mvnw.cmd spring-boot:run
 if ($LASTEXITCODE -ne 0) {

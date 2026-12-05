@@ -1,62 +1,103 @@
 package com.example.backend.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
-@Table(name = "accounts")
+@Table(
+    name = "accounts",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"google_issuer", "google_subject"}))
 public class Account {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-	@Column(nullable = false, unique = true, length = 254)
-	private String email;
+  @Column(nullable = false, unique = true, length = 254)
+  private String email;
 
-	@Column(length = 255)
-	private String passwordHash;
+  @Column(length = 255)
+  private String passwordHash;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 16)
-	private AccountRole role;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 16)
+  private AccountRole role;
 
-	protected Account() {
-	}
+  @Column(name = "google_issuer")
+  private String googleIssuer;
 
-	public Account(String email, String passwordHash, AccountRole role) {
-		this.email = email;
-		this.passwordHash = passwordHash;
-		this.role = role;
-	}
+  @Column(name = "google_subject")
+  private String googleSubject;
 
-	public Long getId() {
-		return id;
-	}
+  @Column(nullable = false, columnDefinition = "bigint default 0")
+  private long securityVersion;
 
-	public String getEmail() {
-		return email;
-	}
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "employee_id", unique = true)
+  private Employee employee;
 
-	public String getPasswordHash() {
-		return passwordHash;
-	}
+  public String getGoogleIssuer() {
+    return googleIssuer;
+  }
 
-	public AccountRole getRole() {
-		return role;
-	}
+  public String getGoogleSubject() {
+    return googleSubject;
+  }
 
-	public void setPasswordHash(String passwordHash) {
-		this.passwordHash = passwordHash;
-	}
+  public long getSecurityVersion() {
+    return securityVersion;
+  }
 
-	public void setRole(AccountRole role) {
-		this.role = role;
-	}
+  public Employee getEmployee() {
+    return employee;
+  }
+
+  public void setEmployee(Employee employee) {
+    this.employee = employee;
+  }
+
+  public void bindGoogle(String issuer, String subject) {
+    googleIssuer = issuer;
+    googleSubject = subject;
+    securityVersion++;
+  }
+
+  public void revokeSessions() {
+    securityVersion++;
+  }
+
+  protected Account() {}
+
+  public Account(String email, String passwordHash, AccountRole role) {
+    this.email = email;
+    this.passwordHash = passwordHash;
+    if (this.role != role) securityVersion++;
+    this.role = role;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public String getPasswordHash() {
+    return passwordHash;
+  }
+
+  public AccountRole getRole() {
+    return role;
+  }
+
+  public void setPasswordHash(String passwordHash) {
+    if (this.passwordHash != null && !java.util.Objects.equals(this.passwordHash, passwordHash))
+      securityVersion++;
+    this.passwordHash = passwordHash;
+  }
+
+  public void setRole(AccountRole role) {
+    if (this.role != role) securityVersion++;
+    this.role = role;
+  }
 }
