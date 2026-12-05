@@ -1,0 +1,24 @@
+# Local credentials and environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated data and build output
+**/target/
+**/data/
+**/node_modules/
+**/dist/
+
+# Local editor and modernization state
+/.vscode/
+**/.idea/
+/.github/modernize/
+
+# OS files, local credentials, and database artifacts
+**/.DS_Store
+**/*.mv.db
+**/*.trace.db
+**/client_secret*.json
+**/credentials*.json
+**/*.pem
+**/*.key

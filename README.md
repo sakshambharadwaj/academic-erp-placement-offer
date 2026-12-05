@@ -1,0 +1,136 @@
+# Academic ERP starter
+
+This project contains a React frontend and a Spring Boot backend. The backend
+currently implements **Course Update/Delete (use case 2.3)** from
+`Academic ERP Project Usecases.pdf`.
+
+The backend follows the layered package structure used by the Vehicle Service
+Management starter:
+
+```text
+backend/src/main/java/com/example/backend/
+  controller/   HTTP endpoints
+  dto/          API request and response models
+  entity/       JPA entities and role enum
+  exception/    Domain exceptions and API exception handling
+  repository/   Spring Data repositories
+  service/      Business logic and demo-data seeding
+  security/     Spring Security and UserDetails configuration
+```
+
+## Requirements
+
+- Node.js 20.19+ and npm
+- Java 21
+
+## Start the frontend
+
+In a PowerShell terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` and keep this server running. Vite is pinned to
+port 5173 so the OAuth callback matches the Google client configuration. Vite
+forwards API and OAuth requests to the backend.
+
+## Backend: Course Update/Delete
+
+In your Google OAuth web client, allow this redirect URI:
+`http://localhost:5173/login/oauth2/code/google`. Then, in a second PowerShell
+terminal, start the backend:
+
+```powershell
+cd backend
+.\run-local.ps1
+```
+
+The launcher loads OAuth settings and the admin allowlist from `backend/.env`.
+This local file is git-ignored. The existing `.env` is populated from the OAuth
+client JSON you provided; do not commit it or share its contents. For a fresh
+checkout, copy `.env.example` to `.env`, fill in the Google client ID and secret,
+and set `ADMIN_EMAILS` to the verified Google account emails that should be
+administrators:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The default redirect URI is
+`http://localhost:5173/login/oauth2/code/google`. If the OAuth callback differs,
+update `GOOGLE_REDIRECT_URI` in `.env`. If port 5173 is occupied, stop the other
+dev server before starting this frontend.
+
+### Admin accounts and passwords
+
+Admin emails are read from `ADMIN_EMAILS` in the ignored `.env` file. They can
+also be overridden for a launch with `-AdminEmails`.
+
+Each admin must first sign in with the matching verified Google account. The
+frontend then offers **Set password** to enable email/password sign-in as well.
+There are no shared or default admin passwords. Passwords are private credentials:
+they are stored only as BCrypt hashes in the local database and must not be added
+to this README or committed to source control.
+
+To add another admin, include their email in `-AdminEmails` when launching
+`run-local.ps1`, for example:
+
+```powershell
+.\run-local.ps1 -AdminEmails 'admin1@example.edu,admin2@example.edu'
+```
+
+The added address must also complete Google sign-in with a verified email before
+it receives the Admin role.
+
+The backend stores data in a local H2 file database under `backend/data`. Google
+accounts not in `ADMIN_EMAILS` receive the `USER` role. Normal Users can view and
+filter the course catalog, but only Admins can update or delete courses. The
+frontend supports email/password registration and login as well as **Continue
+with Google**. New local registrations always start as Normal Users; an allowlisted
+email is only granted `ADMIN` after Google confirms the email is verified. Once
+signed in with Google, an account can set a local password and use either sign-in
+method. Passwords are stored as BCrypt hashes.
+Course creation is out of scope (use case 2.2). To make use case 2.3 testable, the
+backend seeds 25 demo courses and prerequisite links when the catalog contains
+fewer than 25 courses, without overwriting existing courses.
+
+Authentication endpoints:
+
+- `POST /api/auth/register` — create a Normal User account with `email` and
+  `password` (minimum 8 characters; maximum 72 UTF-8 bytes)
+- `POST /api/auth/login` — email/password session login
+- `GET /api/auth/me` — get the signed-in email, role, and local-password status
+- `POST /api/auth/password` — set a local password while signed in with Google
+- `POST /logout` — end the current session
+
+The registration, login, password setup, and logout requests require the CSRF
+token from `GET /api/csrf`. The frontend handles this automatically.
+
+Course API:
+
+- `GET /api/courses` — list courses (Admin and Normal User)
+- `GET /api/courses/{id}` — get a course (Admin and Normal User)
+- `PUT /api/courses/{id}` — update course details and prerequisite IDs (Admin only)
+- `DELETE /api/courses/{id}` — delete a course (Admin only); dependent courses remain and
+  their link to the deleted prerequisite is removed
+
+The update body requires `courseCode`, `name`, `credits`, `capacity`, `schedule`,
+`specialization`, and `prerequisiteIds` (an array of existing course IDs).
+Updates and deletes require a CSRF token. Fetch `GET /api/csrf` with the logged-in
+session to receive the token and header name, then include that header in each
+mutation request. Invalid input returns 400, missing courses 404, and conflicting
+course codes or invalid prerequisite references 409.
+
+## Checks
+
+```powershell
+# From frontend
+npm run build
+npm run lint
+
+# From backend
+.\mvnw.cmd test
+```
