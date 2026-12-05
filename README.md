@@ -154,3 +154,13 @@ continues to work. Legacy ADMIN accounts also require verified identity binding.
 The [manual H2 schema extension](backend/sql/phase2-h2.sql) documents the added
 Employee/Department tables and security integration fields. Back up existing data
 before deployment. Tests use synthetic identities and an isolated in-memory DB.
+
+## Phase 3 placement persistence
+
+The five ER entities and independent eligibility-filter persistence are implemented;
+no placement controller/service API or React form is added. See the
+[database design, conceptual diagram, ORM and upgrade guide](docs/phase-3-persistence.md).
+Production schema scripts are under `backend/sql/phase3`; synthetic INSERT fixtures
+are isolated under `backend/src/test/resources/sql` and must not be run on live data.
+Empty selections mean unrestricted per dimension; a null minimum grade means no
+minimum. `intake` stores the positive maximum intake. Grade scale is still unspecified.
