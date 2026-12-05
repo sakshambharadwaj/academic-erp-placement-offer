@@ -49,9 +49,8 @@ cd backend
 ```
 
 The launcher loads OAuth settings and the admin allowlist from `backend/.env`.
-This local file is git-ignored. The existing `.env` is populated from the OAuth
-client JSON you provided; do not commit it or share its contents. For a fresh
-checkout, copy `.env.example` to `.env`, fill in the Google client ID and secret,
+This local file is git-ignored. No private `.env` is distributed with this repository. Do not commit credentials
+or share their contents. For a fresh checkout, copy `.env.example` to `.env`, fill in the Google client ID and secret,
 and set `ADMIN_EMAILS` to the verified Google account emails that should be
 administrators:
 
@@ -134,3 +133,24 @@ npm run lint
 # From backend
 .\mvnw.cmd test
 ```
+
+## Phase 2 security and Outreach access
+
+See [the security design and demo guide](docs/phase-2-security.md) for the ER mapping,
+verified Google identity linking, current employee membership checks, revocation,
+and legacy account reconciliation. ADMIN/USER roles do not grant Outreach access.
+Set `OUTREACH_DEPARTMENT_ID` to a trusted department ID; the default denies access.
+The ignored `.env` can supply this value to the PowerShell launcher.
+
+`GET /api/auth/me` adds `canCreatePlacement` while preserving its existing fields.
+No placement offer controller or form is implemented yet. The POST authorization
+boundary is covered by a test-only controller. Production cannot create offers.
+
+Automatic email-only account merging is disabled. A pre-existing local account
+or legacy unbound Google account requires trusted reconciliation before linking;
+new Google identities are bound by issuer and subject. Existing local USER login
+continues to work. Legacy ADMIN accounts also require verified identity binding.
+
+The [manual H2 schema extension](backend/sql/phase2-h2.sql) documents the added
+Employee/Department tables and security integration fields. Back up existing data
+before deployment. Tests use synthetic identities and an isolated in-memory DB.
