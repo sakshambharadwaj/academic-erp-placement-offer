@@ -1,7 +1,7 @@
-# Academic ERP starter
+# Academic ERP: Courses and Placement Offers
 
 This project contains a React frontend and a Spring Boot backend. The backend
-currently implements **Course Update/Delete (use case 2.3)** from
+implements **Course Update/Delete (use case 2.3)** and **Placement Add Offer (use case 8.4)** from
 `Academic ERP Project Usecases.pdf`.
 
 The backend follows the layered package structure used by the Vehicle Service
@@ -186,3 +186,10 @@ approval features. Course and authentication screens are preserved.
 
 See the [frontend behavior, test coverage and manual checks](docs/phase-5-frontend.md).
 Run `npm ci`, `npm test`, `npm run build`, and `npm run lint` from `frontend`.
+
+## Phase 6: submission and viva
+
+See [readiness, fresh-clone setup and reproducible live checks](docs/phase6-readiness.md),
+[the viva guide](docs/viva-guide.md), [executed exception matrix](docs/phase6-exception-matrix.md),
+and [the database design PDF](output/pdf/academic-erp-placement-database-design.pdf).
+Real Google Admin/User/Outreach login still requires the documented manual verification.
