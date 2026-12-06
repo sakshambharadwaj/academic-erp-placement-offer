@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { getErrorMessage, getCsrfToken } from './api/client'
+import PlacementOfferForm from './components/PlacementOfferForm'
 import './App.css'
 
 const initialForm = {
@@ -9,24 +11,6 @@ const initialForm = {
   schedule: '',
   specialization: '',
   prerequisiteIds: [],
-}
-
-async function getErrorMessage(response) {
-  try {
-    const body = await response.json()
-    if (body.message) return body.message
-  } catch {
-    // Non-JSON responses use the HTTP status as the error.
-  }
-  return `Request failed (${response.status})`
-}
-
-async function getCsrfToken() {
-  const response = await fetch('/api/csrf', { credentials: 'include' })
-  if (!response.ok) {
-    throw new Error(await getErrorMessage(response))
-  }
-  return response.json()
 }
 
 async function requestDashboard() {
@@ -117,11 +101,29 @@ function App() {
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [view, setView] = useState('courses')
+  const [placementBusy, setPlacementBusy] = useState(false)
+  // A failed-auth draft stays in memory only and is restored only to the same account.
+  const [placementDraft, setPlacementDraft] = useState(null)
+
+  function placementAccessFailure(error, draft) {
+    setPlacementDraft({ email: authUser?.email, form: draft })
+    setView('courses')
+    if (error.status === 401) {
+      setAuthUser(null)
+      setPageState('signedOut')
+      setAuthNotice('Your session expired. Sign in with the same account to restore your placement draft.')
+    } else {
+      setAuthUser((current) => current ? { ...current, canCreatePlacement: false } : null)
+      setPageError('Outreach access is no longer available. Contact your administrator. Your placement draft is kept for this session.')
+    }
+  }
 
   async function loadCourses() {
     try {
       const result = await requestDashboard()
       setAuthUser(result.account || null)
+      if (result.account?.canCreatePlacement !== true) setView('courses')
       if (result.status === 'ready') setCourses(result.courses)
       setPageError('')
       setPageState(result.status)
@@ -329,6 +331,7 @@ function App() {
   }
 
   async function signOut() {
+    if (placementBusy) return
     try {
       const csrf = await getCsrfToken()
       const response = await fetch('/logout', {
@@ -340,6 +343,8 @@ function App() {
         throw new Error(await getErrorMessage(response))
       }
       setNotice('')
+      setPlacementDraft(null)
+      setView('courses')
       await loadCourses()
     } catch (error) {
       setPageError(error.message || 'Unable to sign out.')
@@ -442,7 +447,7 @@ function App() {
                 Continue with Google
               </a>
               {forbidden && (
-                <button className="button button-quiet" onClick={signOut} type="button">
+                <button className="button button-quiet" onClick={signOut} disabled={placementBusy} type="button">
                   Sign out
                 </button>
               )}
@@ -464,19 +469,31 @@ function App() {
           <span className="brand-mark">A</span>
           <span className="brand-copy">
             <strong>Academic ERP</strong>
-            <span>{isAdmin ? 'Administration' : 'Course catalog'}</span>
+            <span>{view === 'placement' ? 'Outreach placements' : isAdmin ? 'Administration' : 'Course catalog'}</span>
           </span>
         </a>
         <div className="topbar-actions">
           <span className="account-email">{authUser?.email}</span>
           <span className="role-pill"><span /> {authUser?.role === 'ADMIN' ? 'Admin' : 'Normal User'}</span>
-          <button className="button button-quiet" onClick={signOut} type="button">
+          <button className="button button-quiet" onClick={signOut} disabled={placementBusy} type="button">
             Sign out
           </button>
         </div>
       </header>
 
-      <main className="dashboard">
+      <nav className="feature-nav" aria-label="Academic ERP sections">
+        <button type="button" className="button button-quiet" aria-current={view === 'courses' ? 'page' : undefined} disabled={placementBusy || saving || !!deletingId} onClick={() => setView('courses')}>Courses</button>
+        {authUser?.canCreatePlacement === true && <button type="button" className="button button-quiet" aria-current={view === 'placement' ? 'page' : undefined} disabled={placementBusy || saving || !!deletingId} onClick={() => setView('placement')}>Create placement offer</button>}
+      </nav>
+      {view === 'placement' && authUser?.canCreatePlacement === true && (
+        <PlacementOfferForm
+          initialValues={placementDraft?.email === authUser.email ? placementDraft.form : undefined}
+          onAccessFailure={placementAccessFailure}
+          onBusyChange={setPlacementBusy}
+          onSaved={() => { setPlacementDraft(null) }}
+        />
+      )}
+      {view === 'courses' && <main className="dashboard">
         <section className="page-heading">
           <div>
             <p className="eyebrow">Academic operations <span>/</span> Catalog</p>
@@ -637,9 +654,9 @@ function App() {
             Showing <strong>{filteredCourses.length}</strong> of <strong>{courses.length}</strong> courses
           </footer>
         </section>
-      </main>
+      </main>}
 
-      {editingCourse && (
+      {view === 'courses' && editingCourse && (
         <div className="dialog-backdrop">
           <section
             className="editor-dialog"
