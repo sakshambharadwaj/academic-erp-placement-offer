@@ -1,16 +1,25 @@
-# React + Vite
+# Academic ERP frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite, integrated with the Spring Boot session-authenticated APIs. Existing
+course update/delete and local/Google sign-in remain available. Verified Outreach
+accounts also see Create placement offer when /api/auth/me grants the capability.
 
-Currently, two official plugins are available:
+Use Node 24.15+ (tested with 24.22.1) or Node 22.22.2+ and npm:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run lint
+```
 
-## React Compiler
+Vite uses port 5173 and proxies /api, /oauth2, /login and /logout to port 8080.
+Start the backend with the configuration described in the repository README.
+Never put OAuth secrets in frontend configuration or VITE_* variables.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Tests use Vitest, React Testing Library and jsdom with synthetic API responses.
+They do not require OAuth secrets or production master records. lossless-json
+preserves Java Long identifiers and BigDecimal grades as numeric JSON values without
+rounding through JavaScript Number. See ../docs/phase-5-frontend.md for behavior,
+validation, test coverage and manual browser checks.

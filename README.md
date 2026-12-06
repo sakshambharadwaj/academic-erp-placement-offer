@@ -20,7 +20,8 @@ backend/src/main/java/com/example/backend/
 
 ## Requirements
 
-- Node.js 20.19+ and npm
+- Node.js 24.15+ recommended (tested with 24.22.1); Node 22.22.2+ is also supported.
+  The frontend test tooling requires these versions; use npm and the lockfile.
 - Java 21
 
 ## Start the frontend
@@ -29,7 +30,7 @@ In a PowerShell terminal:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -127,6 +128,7 @@ course codes or invalid prerequisite references 409.
 
 ```powershell
 # From frontend
+npm test
 npm run build
 npm run lint
 
@@ -144,7 +146,7 @@ The ignored `.env` can supply this value to the PowerShell launcher.
 
 `GET /api/auth/me` adds `canCreatePlacement` while preserving its existing fields.
 Phase 2 established the authorization boundary. Phase 4 now implements the
-backend offer endpoints; a React placement form is still out of scope.
+backend offer endpoints; Phase 5 adds the capability-gated React form.
 
 Automatic email-only account merging is disabled. A pre-existing local account
 or legacy unbound Google account requires trusted reconciliation before linking;
@@ -172,4 +174,15 @@ Verified Outreach employees can create offers with `POST /api/placements` and re
 `/api/placement-options/{organisations,domains,specialisations}`. See the
 [request/response contract, validation rules and error/demo guide](docs/phase-4-api.md).
 Creation requires the existing CSRF token and persists the complete offer atomically.
-The React placement form is not implemented yet.
+The React placement form is implemented in Phase 5 below.
+
+## Phase 5 placement frontend
+
+After signing in, accounts with `canCreatePlacement: true` see **Create placement
+offer** beside **Courses**. The form uses protected master lookups, independent
+checkbox groups, exact decimal JSON serialization, and the existing session/CSRF
+flow. Success displays the saved server response. It does not add edit/delete or
+approval features. Course and authentication screens are preserved.
+
+See the [frontend behavior, test coverage and manual checks](docs/phase-5-frontend.md).
+Run `npm ci`, `npm test`, `npm run build`, and `npm run lint` from `frontend`.
