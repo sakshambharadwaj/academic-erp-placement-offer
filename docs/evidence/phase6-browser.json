@@ -1,0 +1,14 @@
+{
+  "mode": "Automated headless Chrome against real Vite/Spring/H2, synthetic local identities",
+  "googleLoginVerified": false,
+  "results": [
+    "Client validation rejects zero intake",
+    "React form loads options, submits 2+2 selections and decimal grade, displays saved response (201)",
+    "Create another resets selections; unrestricted offer persists (201)",
+    "React logout returns to login",
+    "demo.user@example.invalid: course screen available; placement navigation absent",
+    "demo.admin@example.invalid: course screen available; placement navigation absent"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

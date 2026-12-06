@@ -1,0 +1,770 @@
+{
+  "applicationCommit": "c308a8bb880a6564a18f7b462bcda3a614f49d79",
+  "mode": "real Java 21 backend + Node 24 Vite + isolated H2; synthetic local identities",
+  "googleOAuth": "UNVERIFIED: dummy client configuration, no real consent/account login",
+  "scenarios": [
+    {
+      "name": "Vite proxy reaches backend",
+      "preconditions": "Anonymous",
+      "method": "GET",
+      "path": "/api/hello",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Real browser-origin proxy reaches running Spring Boot."
+    },
+    {
+      "name": "Outreach local session",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Session cookie authenticates the API; this is not a Google login."
+    },
+    {
+      "name": "Admin local session",
+      "preconditions": "Signed-in demo Admin without Outreach",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Session cookie authenticates the API; this is not a Google login."
+    },
+    {
+      "name": "Normal User local session",
+      "preconditions": "Signed-in ordinary demo User",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Session cookie authenticates the API; this is not a Google login."
+    },
+    {
+      "name": "organisations options",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/placement-options/organisations",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Existing master records, not newly created by the offer."
+    },
+    {
+      "name": "domains options",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/placement-options/domains",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Existing master records, not newly created by the offer."
+    },
+    {
+      "name": "specialisations options",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/placement-options/specialisations",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Existing master records, not newly created by the offer."
+    },
+    {
+      "name": "Multiple selections create",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "code": null,
+      "passed": true,
+      "explanation": "Two domains and two specialisations create four independent filter rows."
+    },
+    {
+      "name": "GET saved offer",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/placements/1",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Response matches persisted offer."
+    },
+    {
+      "name": "No restrictions create",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live unrestricted",
+        "description": "Synthetic live offer",
+        "domainIds": [],
+        "specialisationIds": [],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "code": null,
+      "passed": true,
+      "explanation": "Zero filter rows and NULL grade mean unrestricted."
+    },
+    {
+      "name": "Missing organisation",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": null,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Required reference."
+    },
+    {
+      "name": "Invalid organisation",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": -1,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Positive ID required."
+    },
+    {
+      "name": "Unknown organisation",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 999999,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_REFERENCE",
+      "passed": true,
+      "explanation": "Existing organisation required."
+    },
+    {
+      "name": "Empty profile",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Nonblank profile required."
+    },
+    {
+      "name": "Empty description",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": " ",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Nonblank description required."
+    },
+    {
+      "name": "Zero intake",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 0
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Positive maximum intake required."
+    },
+    {
+      "name": "Negative intake",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": -1
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "Positive maximum intake required."
+    },
+    {
+      "name": "Invalid grade format",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": "1e2",
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "MALFORMED_REQUEST",
+      "passed": true,
+      "explanation": "Grade must be a plain JSON decimal, not a string/exponent."
+    },
+    {
+      "name": "Unknown domain",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          999999
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_REFERENCE",
+      "passed": true,
+      "explanation": "Every domain reference must exist."
+    },
+    {
+      "name": "Unknown specialisation",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          999999
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_REFERENCE",
+      "passed": true,
+      "explanation": "Every specialisation reference must exist."
+    },
+    {
+      "name": "Duplicate domains",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9001
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "One row per unique selection."
+    },
+    {
+      "name": "Duplicate specialisations",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9001
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "VALIDATION_ERROR",
+      "passed": true,
+      "explanation": "One row per unique selection."
+    },
+    {
+      "name": "Unauthenticated create",
+      "preconditions": "Anonymous",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "passed": true,
+      "explanation": "Valid CSRF does not authenticate a caller."
+    },
+    {
+      "name": "Ordinary User denied",
+      "preconditions": "Signed-in ordinary demo User",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "passed": true,
+      "explanation": "USER is not Outreach membership."
+    },
+    {
+      "name": "Non-Outreach Admin denied",
+      "preconditions": "Signed-in demo Admin without Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "passed": true,
+      "explanation": "ADMIN is not Outreach membership."
+    },
+    {
+      "name": "Missing CSRF",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "absent/not needed",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "CSRF_INVALID",
+      "passed": true,
+      "explanation": "Session cookies alone do not authorize mutations."
+    },
+    {
+      "name": "Invalid CSRF",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "invalid",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "CSRF_INVALID",
+      "passed": true,
+      "explanation": "CSRF_INVALID is distinct from FORBIDDEN."
+    },
+    {
+      "name": "Database conflict and rollback",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "DATA_CONFLICT",
+      "passed": true,
+      "explanation": "A temporary demo-only DB constraint fails after writes; the transaction rolls back the offer and filters."
+    },
+    {
+      "name": "Revoked Outreach denied",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "POST",
+      "path": "/api/placements",
+      "request": {
+        "organisationId": 9001,
+        "profile": "Live integration engineer",
+        "description": "Synthetic live offer",
+        "domainIds": [
+          9001,
+          9002
+        ],
+        "specialisationIds": [
+          9001,
+          9002
+        ],
+        "minimumGrade": null,
+        "maximumIntake": 10
+      },
+      "csrf": "valid",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "passed": true,
+      "explanation": "Current membership is checked without logging out."
+    },
+    {
+      "name": "Existing course catalog",
+      "preconditions": "Signed-in ordinary demo User",
+      "method": "GET",
+      "path": "/api/courses",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Ordinary users retain course read access."
+    },
+    {
+      "name": "User cannot update course",
+      "preconditions": "Signed-in ordinary demo User",
+      "method": "PUT",
+      "path": "/api/courses/17",
+      "request": {
+        "courseCode": "AI101",
+        "name": "Live updated course",
+        "credits": 3,
+        "capacity": 30,
+        "schedule": "Demo Monday",
+        "specialization": "Demo systems",
+        "prerequisiteIds": []
+      },
+      "csrf": "valid",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "passed": true,
+      "explanation": "Course writes stay Admin-only."
+    },
+    {
+      "name": "Admin updates course",
+      "preconditions": "Signed-in demo Admin without Outreach",
+      "method": "PUT",
+      "path": "/api/courses/17",
+      "request": {
+        "courseCode": "AI101",
+        "name": "Live updated course",
+        "credits": 3,
+        "capacity": 30,
+        "schedule": "Demo Monday",
+        "specialization": "Demo systems",
+        "prerequisiteIds": []
+      },
+      "csrf": "valid",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Existing course update still works."
+    },
+    {
+      "name": "Admin deletes course",
+      "preconditions": "Signed-in demo Admin without Outreach",
+      "method": "DELETE",
+      "path": "/api/courses/17",
+      "request": null,
+      "csrf": "valid",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "code": null,
+      "passed": true,
+      "explanation": "Only disposable synthetic course data is changed."
+    },
+    {
+      "name": "Persistence after backend restart",
+      "preconditions": "Signed-in demo Outreach",
+      "method": "GET",
+      "path": "/api/placements/1",
+      "request": null,
+      "csrf": "absent/not needed",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "code": null,
+      "passed": true,
+      "explanation": "Saved rows survive restart; initialization inserts are not rerun."
+    }
+  ],
+  "databaseRows": "ID | ORGANISATION | INTAKE | MINIMUM_GRADE\n1  | 9001         | 10     | null\n(1 row, 2 ms)\nPLACEMENT_ID | DOMAIN | SPECIALISATION\n1            | 9001   | null\n1            | 9002   | null\n1            | null   | 9001\n1            | null   | 9002\n(4 rows, 0 ms)",
+  "unrestrictedRows": "FILTER_COUNT\n0\n(1 row, 3 ms)",
+  "rollbackCounts": {
+    "before": [
+      "2",
+      "4"
+    ],
+    "after": [
+      "2",
+      "4"
+    ]
+  },
+  "oauthRedirect": {
+    "status": 302,
+    "host": "accounts.google.com",
+    "callback": "http://localhost:5173/login/oauth2/code/google",
+    "realLoginVerified": false
+  },
+  "passed": true
+}
