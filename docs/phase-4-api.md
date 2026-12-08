@@ -2,10 +2,11 @@
 
 ## Endpoints and security
 
-All five endpoints require an authenticated, verified account linked to a current Employee whose department matches OUTREACH_DEPARTMENT_ID. ADMIN and USER alone do not grant access. HTTP rules and service method authorization both call the existing OutreachAuthorization policy. Service authorization has a no-argument entry point that safely reads the security context for non-HTTP callers too. Revocation is checked on reads and lookup requests as well as creation. Existing Google OAuth, local authentication, CSRF and course rules are unchanged.
+All six endpoints require an authenticated, verified account linked to a current Employee whose department matches OUTREACH_DEPARTMENT_ID. ADMIN and USER alone do not grant access. HTTP rules and service method authorization both call the existing OutreachAuthorization policy. Service authorization has a no-argument entry point that safely reads the security context for non-HTTP callers too. Revocation is checked on reads and lookup requests as well as creation. Existing Google OAuth, local authentication, CSRF and course rules are unchanged.
 
 | Endpoint | Success |
 | --- | --- |
+| GET /api/placements | 200, array of existing placement DTOs ordered by ID |
 | POST /api/placements | 201, Location: /api/placements/{id}, persisted DTO |
 | GET /api/placements/{id} | 200, persisted DTO |
 | GET /api/placement-options/organisations | 200, array of {id,name} |
@@ -102,4 +103,4 @@ For a manual API demo, provision a trusted employee and configure Outreach as do
 
 No real Google credentials or live database are required by automated tests. Live Google consent/callback behavior was not changed or reconfigured. Academic grade scale remains the only domain-rule question; current API precision and format are explicit above.
 
-Final verification: 177 backend tests passed (87 prior-phase regressions plus 90 API/integration cases), with zero failures/errors/skips. Frontend production build and Oxlint passed without frontend source changes. Tests include all nine selection combinations, numeric/text boundaries, strict JSON formats, missing/duplicate references, protected reads/lookups, direct-service authorization, CSRF, deterministic DTOs, and rollback after writes. Generated outputs and credentials were excluded from commits.
+Final audit (8 December 2026, application `6bae742`): 179 backend tests passed (87 other regressions plus 92 placement API/integration cases), with zero failures/errors/skips. All 92 frontend tests, backend JAR build, frontend production build and Oxlint passed. Tests include all nine selection combinations, numeric/text boundaries, strict JSON formats, missing/duplicate references, protected reads/lookups, direct-service authorization, CSRF, deterministic DTOs, and rollback after writes. Generated outputs and credentials were excluded from commits.

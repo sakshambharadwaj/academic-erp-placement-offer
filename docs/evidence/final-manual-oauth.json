@@ -1,0 +1,19 @@
+{
+  "verifiedDate": "2026-12-08",
+  "evidenceType": "user-confirmed manual Safari observations reported in conversation",
+  "scope": "Outreach Google login and Placement Add Offer; no separate Admin/Normal User demonstration claimed",
+  "outreach": {
+    "googleLogin": "VERIFIED_BY_USER",
+    "authMeCanCreatePlacement": true,
+    "postPlacementsStatus": 201,
+    "placementId": 2,
+    "persistedReadback": "GET /api/placements/2 returned the saved offer; JSON supplied by user"
+  },
+  "separateAdminGoogleLogin": "NOT_YET_VERIFIED",
+  "separateNormalUserGoogleLogin": "NOT_YET_VERIFIED",
+  "limitations": [
+    "Assistant did not directly inspect the Safari session because computer-use access was denied.",
+    "No manual Google revocation or separate-account demonstration is inferred."
+  ],
+  "credentialsIncluded": false
+}

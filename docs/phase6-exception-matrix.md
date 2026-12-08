@@ -2,8 +2,10 @@
 
 Run: 6 December 2026, Java 21 / Node 24, application commit `c308a8b`.
 These are **automated live HTTP + SQL results** against actual Spring Boot and Vite,
-not mocked controller tests. All data and identities are synthetic. Real Google
-login remains unverified. See `evidence/phase6-live.json` for machine-readable results,
+not mocked controller tests. All data and identities in this historical run are synthetic. Real Google
+login was not verified by this run. A subsequent user-confirmed Outreach check is
+recorded in `evidence/final-manual-oauth.json`; separate Admin and Normal User
+Google-login demonstrations remain unverified. See `evidence/phase6-live.json` for machine-readable results,
 `evidence/phase6-browser.json` for actual Chrome form checks, and
 `evidence/phase6-fresh-clone.json` for the independently cloned application run.
 
@@ -655,5 +657,4 @@ through the live API; they were not manually clicked through in this browser run
 
 The OAuth initiation returned 302 to accounts.google.com with the correct Vite
 callback. Dummy client configuration was used, and no request was followed to Google.
-Actual Admin, Normal User and Outreach Google login is **UNVERIFIED**. Run the manual
-checklist in `viva-guide.md` before claiming full viva readiness.
+On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**. Complete the remaining checklist in `viva-guide.md` before claiming full viva readiness.

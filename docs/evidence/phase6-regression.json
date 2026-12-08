@@ -1,29 +1,33 @@
 {
-  "applicationCommit": "c308a8bb880a6564a18f7b462bcda3a614f49d79",
+  "applicationCommit": "6bae74227fd04159eea2478ae826d8c4fe94f9c7",
   "backend": {
-    "tests": 177,
+    "tests": 179,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "package": "PASS"
+    "package": "PASS",
+    "verify": "PASS",
+    "lint": "NOT_CONFIGURED"
   },
   "frontend": {
-    "tests": 86,
+    "tests": 92,
     "build": "PASS",
     "lint": "PASS"
   },
-  "freshClone": true,
+  "freshClone": false,
   "commands": [
-    "npm --prefix frontend ci",
-    "npm --prefix frontend test",
-    "npm --prefix frontend run build",
-    "npm --prefix frontend run lint",
-    "sh backend/mvnw -B -ntp -f backend/pom.xml -Dmaven.repo.local=/tmp/esd-maven/repository package"
+    "cd backend && mvn -B verify",
+    "cd frontend && npm test",
+    "cd frontend && npm run build",
+    "cd frontend && npm run lint"
   ],
   "environment": {
     "java": "21",
     "node": "24.22.1",
-    "mavenCache": "temporary external directory"
+    "mavenCache": "existing user Maven cache",
+    "runtimeSelection": "Explicit Homebrew Java 21 and Node 24 paths"
   },
-  "credentialReview": "Known token/private-key patterns and tracked/untracked artifact names reviewed; no findings. External local runtime files excluded."
+  "credentialReview": "Final audit: 160 historical Git blobs scanned for known credential patterns; no findings or matches to local secret values. No tracked .env, database or build outputs. Intentional PDF and evidence artifacts retained.",
+  "auditDate": "2026-12-08",
+  "historicalFreshCloneEvidence": "phase6-fresh-clone.json records the earlier c308a8b baseline, not this audit."
 }

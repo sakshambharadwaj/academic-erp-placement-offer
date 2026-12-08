@@ -79,7 +79,7 @@ snapshot needed for secure same-account restoration.
 
 ## Tests and verification
 
-The 86 frontend tests cover the actual API client and rendered components: capability
+The final audit on 8 December 2026 (application `6bae742`) passed 92 frontend tests, including View Offers and creation regression. They cover the actual API client and rendered components: capability
 navigation, exact Long/decimal JSON, all nine selection combinations, clearing and
 keyboard selection, loading/empty/failure/retry/abort states, field validation, server
 fieldErrors, 401/403/CSRF handling, conflicts, unknown outcomes, duplicate-submit
@@ -87,13 +87,12 @@ prevention, server-response confirmation, text escaping and same/different-accou
 draft restoration. Existing local login, registration, logout, Google entry link,
 User read-only courses and Admin course update/delete are regression tested.
 
-The full 177 backend tests also passed without backend source changes. Frontend build
+The full 179 backend tests and JAR build also passed. Frontend build
 and Oxlint passed. Test fixtures use synthetic responses; no production master data
 or live credentials were used. Node engine requirements now reflect the installed
 Vitest/jsdom versions (Node 24.15+ recommended; Node 22.22.2+ also supported).
 
-Manual checks remaining: with a trusted employee and configured Outreach department,
-exercise real Google consent/callback, reference loading and creation against the
-running backend. Check desktop and narrow/mobile layouts and keyboard/screen-reader
-behavior in the target browser. The automated jsdom tests are not a substitute for
-that live browser/OAuth smoke test. No Phase 6 functionality is included.
+On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**.
+
+Narrow/mobile layouts and keyboard/screen-reader behavior still need manual checks
+in the target browser; automated jsdom tests do not establish those results.

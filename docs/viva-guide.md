@@ -1,6 +1,6 @@
 # Individual viva: Placement Add Offer (8.4)
 
-Use these answers with the source open. Paths below are repository-relative; Java paths are under `backend/src/main/java/com/example/backend/` unless marked otherwise. Live evidence uses synthetic local accounts, not real Google authentication.
+Use these answers with the source open. Paths below are repository-relative; Java paths are under `backend/src/main/java/com/example/backend/` unless marked otherwise. Historical automated live evidence uses synthetic local accounts. The Outreach Google-login flow was separately verified by the user on 8 December 2026; see `evidence/final-manual-oauth.json`.
 
 | Topic | Short oral answer | Source |
 | --- | --- | --- |
@@ -31,7 +31,9 @@ Use these answers with the source open. Paths below are repository-relative; Jav
 5. Sign in as ordinary User and non-Outreach Admin: placement navigation absent and direct POST forbidden. Show Admin course edit/delete remains functional.
 6. Demonstrate live revocation without logout using the isolated runner, then explain the real-Google verification checklist below.
 
-## Real Google check: still manual, NOT verified
+## Real Google check: Outreach verified; separate Admin/User demos pending
+
+On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**.
 
 Use separate Google Admin and Normal User emails, and an explicitly approved Outreach employee identity (a third account is clearest). Supply secrets locally through ignored configuration. Configure the OAuth web client callback as `http://localhost:5173/login/oauth2/code/google`; add consent-screen test users if the client requires them.
 

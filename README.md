@@ -170,7 +170,7 @@ minimum. `intake` stores the positive maximum intake. Grade scale is still unspe
 ## Phase 4 placement backend API
 
 Verified Outreach employees can create offers with `POST /api/placements` and read
-`GET /api/placements/{id}`. Protected master options are available under
+`GET /api/placements/{id}`. `GET /api/placements` lists all offers in ascending ID order using the same Outreach authorization. Protected master options are available under
 `/api/placement-options/{organisations,domains,specialisations}`. See the
 [request/response contract, validation rules and error/demo guide](docs/phase-4-api.md).
 Creation requires the existing CSRF token and persists the complete offer atomically.
@@ -187,9 +187,21 @@ approval features. Course and authentication screens are preserved.
 See the [frontend behavior, test coverage and manual checks](docs/phase-5-frontend.md).
 Run `npm ci`, `npm test`, `npm run build`, and `npm run lint` from `frontend`.
 
+## View All Placement Offers
+
+Accounts with `canCreatePlacement: true` see **View Offers** beside **Create placement
+offer**. The read-only table displays Placement ID, Organisation, Job Profile,
+Domains, Specialisations, Minimum Grade and Maximum Intake. Empty domain or
+specialisation selections and a null minimum grade display **Unrestricted**.
+The view reuses the existing DTO and does not add editing, deletion or schema changes.
+
 ## Phase 6: submission and viva
 
 See [readiness, fresh-clone setup and reproducible live checks](docs/phase6-readiness.md),
 [the viva guide](docs/viva-guide.md), [executed exception matrix](docs/phase6-exception-matrix.md),
 and [the database design PDF](output/pdf/academic-erp-placement-database-design.pdf).
-Real Google Admin/User/Outreach login still requires the documented manual verification.
+Final audit (8 December 2026, application `6bae742`): **179 backend tests**
+and **92 frontend tests** passed; backend JAR build, frontend production build and
+Oxlint passed. No backend linter is configured. See `docs/evidence/phase6-regression.json`.
+
+On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**.

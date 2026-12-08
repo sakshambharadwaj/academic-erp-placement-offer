@@ -1,13 +1,13 @@
 # Phase 6 readiness and reproducible setup
 
-6 December 2026. Application source: `c308a8bb880a6564a18f7b462bcda3a614f49d79`.
-Phase 6 adds test runners, synthetic fixtures and documentation only; no application
-Java/React source, authentication policy or production database is changed.
+Updated 8 December 2026. Audited application source: `6bae74227fd04159eea2478ae826d8c4fe94f9c7`.
+This documentation refresh changes no application source, authentication, tests or schema.
+The application includes Placement Add Offer and the read-only View Offers tab.
 
-**Conditionally ready for the viva:** live local authentication, browser submission,
-persistence and error cases pass. Real Google Admin/Normal User/Outreach consent and
-login are still unverified because client credentials were unavailable. Complete
-`viva-guide.md`'s Google checklist before calling the project fully verified.
+**Conditionally ready for the viva:** all automated checks pass. On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**.
+Complete the remaining separate-account checks in `viva-guide.md` before claiming
+full Google Admin/Normal User demo verification. Historical synthetic live/browser
+and fresh-clone evidence below remains tied to its original 6 December baseline.
 
 ## Results and deliverables
 
@@ -15,10 +15,10 @@ login are still unverified because client credentials were unavailable. Complete
 | --- | --- |
 | Working frontend/backend | Real Java 21 packaged backend + Node 24 Vite, isolated H2; all 34 live HTTP scenarios passed, including restart persistence. `evidence/phase6-live.json` |
 | Real browser integration | Headless Chrome, actual React form and live server responses: validation, restricted/unrestricted creation, logout, role-gated navigation pass. `evidence/phase6-browser.json`, `evidence/phase6-browser-success.png` |
-| Backend regression | 177 tests, zero failures/errors/skips; package succeeded in working tree and fresh clone. Includes all nine filter cardinality combinations, SQL/JPA upgrade consistency, OAuth linking/session regressions, course authorization and transactional failures. |
-| Frontend regression | 86 tests passed; Vite production build and Oxlint passed in fresh clone. |
+| Backend regression | 179 tests, zero failures/errors/skips; `mvn -B verify` and JAR packaging passed in the audited working tree on 8 December. The historical fresh-clone run used the older baseline. Includes all nine filter cardinality combinations, SQL/JPA upgrade consistency, OAuth linking/session regressions, course authorization and transactional failures. |
+| Frontend regression | 92 tests passed; Vite production build and Oxlint passed in the audited working tree on 8 December. |
 | Fresh clone | Cloned private origin into a new temporary folder at c308a8b; npm ci, tests/build/lint, Maven package and a second full live HTTP/SQL run passed. `evidence/phase6-fresh-clone.json`. Phase 6 runner/fixture supplied from this checkout; application source/dependencies built in clone. |
-| Google OAuth/RBAC | Token/identity/session behavior covered by automated tests; live initiation redirect/callback correct with dummy configuration. Real Google login and separate account consent NOT verified. |
+| Google OAuth/RBAC | Token/identity/session behavior covered by automated tests; live initiation redirect/callback correct with dummy configuration. Outreach Google login, capability, HTTP 201 and offer read-back manually verified by the user on 8 December. Separate Admin and Normal User Google-login demonstrations NOT YET VERIFIED. See `evidence/final-manual-oauth.json`. |
 | Database deliverable | `../output/pdf/academic-erp-placement-database-design.pdf`: conceptual classes, cardinalities, ORM, actual CREATE/ALTER/INSERT SQL and upgrade notes. |
 | Happy/error-path demo | `phase6-exception-matrix.md`: exact executed payloads, status codes, SQL rows and rollback counts. |
 | Individual viva | `viva-guide.md`: 17 oral answers, source pointers and manual Google checklist. |
@@ -125,6 +125,8 @@ Remaining assumptions: grade scale unspecified (technical DECIMAL(19,6)); filter
 semantics are the documented minimal implementation for independent selections;
 trusted employee provisioning/reconciliation remains an operator process. There is
 no employee-management UI, eligibility evaluator or offer edit/delete in this scope.
+
+View Offers is covered by the current list authorization, empty/restricted/unrestricted display and creation-regression tests.
 
 The executed regression command/results summary is also stored in `evidence/phase6-regression.json`.
 All runner-owned servers were stopped after verification. The PDF was rendered and every page visually reviewed; Poppler was unavailable, so PyMuPDF was used for the page previews.

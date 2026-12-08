@@ -32,7 +32,7 @@ def begin(section, title, subtitle):
     para(subtitle)
     c.setStrokeColor(HexColor('#D9E2ED'));c.line(42,43,W-42,43)
     c.setFont('Helvetica',8);c.setFillColor(MUTED)
-    c.drawString(42,29,'Saksham Bharadwaj | Database design submission | 6 December 2026')
+    c.drawString(42,29,'Saksham Bharadwaj | Database design submission | 8 December 2026')
     c.drawRightString(W-42,29,str(page))
 
 def para(text, size=10.5, gap=12):
@@ -75,14 +75,14 @@ def sql(path):
 begin('Submission overview','Database design & integrity','Conceptual design, object-relational mapping and implemented SQL for the assigned placement-offer feature.')
 heading('Scope and source of truth')
 para('The implemented feature creates an offer for one existing organisation, with independent domain and specialisation selections, an optional minimum grade and a required positive maximum intake. Course Update/Delete and authentication remain separate existing features.')
-para('Application baseline: <b>c308a8bb880a6564a18f7b462bcda3a614f49d79</b><br/>Repository: sakshambharadwaj/academic-erp-placement-offer. This Phase 6 deliverable adds verification and documentation; the application entity mappings and production SQL are unchanged.')
+para('Application baseline: <b>6bae74227fd04159eea2478ae826d8c4fe94f9c7</b><br/>Repository: sakshambharadwaj/academic-erp-placement-offer. Includes read-only View Offers. This documentation refresh leaves application entity mappings and production SQL unchanged.')
 heading('Confirmed ER versus implementation choices')
 para('<b>Confirmed:</b> Placement, Placement_Filter, Organisations, Domains and Specialisation attributes and foreign-key arrows; Employees.department points to Departments.department_id. Specialisation.code is unique and required.')
 para('<b>Chosen and documented:</b> independent selections use exactly one populated dimension per filter row; one required organisation per offer; empty dimensions are unrestricted; SQL types and nullability implement the stated requirements. The supplied ER does not specify filter-pair semantics or explicit crow\'s-foot cardinalities.')
 para('<b>Approved security extension:</b> Account-to-Employee is a nullable unique association established from a verified Google identity and trusted pre-provisioned Employee. It is not an ER-invented Outreach role. No Placement-to-Account creator field or Domain-to-Specialisation relationship is added.')
 heading('Reading order')
 para('2 Conceptual placement model &nbsp; / &nbsp; 3 Employee identity model<br/>4 Logical ORM and integrity &nbsp; / &nbsp; 5 CREATE SQL<br/>6 ALTER SQL &nbsp; / &nbsp; 7 Test INSERT SQL<br/>8 Security integration SQL &nbsp; / &nbsp; 9 Upgrade and verification')
-para('<b>Verification boundary:</b> 177 backend tests and 86 frontend tests passed. Live HTTP/SQL checks and real Chrome form flows passed with synthetic local identities. Real Google Admin/User/Outreach login remains unverified pending credentials and interactive consent.',gap=0)
+para('<b>Verification boundary:</b> 179 backend and 92 frontend tests, JAR build and frontend build/lint passed. The user verified Outreach Google login in Safari, capability true, HTTP 201 and offer #2 read-back. Separate Admin and Normal User Google-login demonstrations are not yet verified.',gap=0)
 
 begin('A / Conceptual design','Placement classes','Cardinalities below describe the implemented model. Attribute names are Java concepts; ER / SQL mappings are detailed on page 4.')
 box(42,660,230,'Organisation',['Long id (PK)','String name','String address'])
@@ -153,7 +153,7 @@ for title,text in [
 ('2. Choose the correct upgrade','If all five placement tables are absent, apply CREATE then ALTER. If tables already exist, compare every column, FK, check and index; preserve existing masters and IDs. Skip CREATE for a correct existing schema. Any mismatch needs an explicit additive reconciliation, not a drop/recreate or fixture overwrite.'),
 ('3. Fail visibly and verify','H2 DDL can auto-commit. On failure, inspect or restore the backup; do not assume a DDL transaction rolled back. Store script hashes/results in the operator log. Start with ddl-auto=validate and check old account, employee, department, course and prerequisite data are intact.'),
 ('4. Keep demo data separate','Production master records come from the authoritative administrative process. There is no production INSERT requirement. The Phase 6 runner creates its own private temporary H2 database and does not accept an external database URL. Fixtures and transient fault checks never touch real project data.'),
-('5. Evidence and remaining manual work','177 backend and 86 frontend tests pass; frontend build/lint pass. A fresh clone passed setup and live HTTP/SQL checks. Actual Chrome forms created restricted/unrestricted offers with synthetic local accounts. Live revocation, 400/401/403/409 errors, rollback and persistence after restart were verified. Real Google account login remains unverified pending credentials and consent.')]:
+('5. Evidence and remaining manual work','8 December audit: 179 backend and 92 frontend tests, JAR build and frontend build/lint pass. Historical fresh-clone, synthetic live/browser and restart checks apply to c308a8b. The user verified Outreach Google login, capability true, HTTP 201 and offer #2 read-back in Safari. Separate Admin and Normal User Google-login demonstrations are not yet verified. See docs/evidence/final-manual-oauth.json for attribution and limits.')]:
  heading(title);para(text,size=10,gap=9)
 heading('Submission companions')
 para('docs/phase6-readiness.md: setup and evidence boundaries<br/>docs/phase6-exception-matrix.md: exact executed requests and SQL counts<br/>docs/viva-guide.md: 17 oral answers and real Google checklist<br/>docs/phase-3-persistence.md: original design decisions and migration detail',size=9,gap=0)
