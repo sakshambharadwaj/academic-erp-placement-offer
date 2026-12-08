@@ -177,6 +177,26 @@ class PlacementApiTests {
             d -> java.util.stream.IntStream.rangeClosed(0, 2).mapToObj(s -> Arguments.of(d, s)));
   }
 
+  @Test
+  void listReturnsEmptyThenCommittedOffersInIdOrder() throws Exception {
+    mvc.perform(get("/api/placements").session(session))
+        .andExpect(status().isOk()).andExpect(content().json("[]"));
+    var first = create(body()).andExpect(status().isCreated()).andReturn();
+    var restricted = body();
+    restricted.put("domainIds", ds);
+    restricted.put("specialisationIds", ss);
+    restricted.put("minimumGrade", new BigDecimal("7.123456"));
+    var second = create(restricted).andExpect(status().isCreated()).andReturn();
+    String expected = "[" + first.getResponse().getContentAsString() + ","
+        + second.getResponse().getContentAsString() + "]";
+    mvc.perform(get("/api/placements").session(session))
+        .andExpect(status().isOk()).andExpect(content().json(expected))
+        .andExpect(jsonPath("$[0].id").value(json.readTree(first.getResponse().getContentAsString()).get("id").asLong()))
+        .andExpect(jsonPath("$[1].domains.length()").value(2));
+    assertEquals(2, placements.count());
+    assertEquals(4, filterCount());
+  }
+
   @ParameterizedTest
   @MethodSource("combinations")
   void createReadAndPersistNineCombinations(int d, int s) throws Exception {
@@ -402,6 +422,7 @@ class PlacementApiTests {
   @ParameterizedTest
   @ValueSource(
       strings = {
+        "/api/placements",
         "/api/placements/1",
         "/api/placement-options/organisations",
         "/api/placement-options/domains",
@@ -453,6 +474,7 @@ class PlacementApiTests {
   void directServiceCallsCannotBypassSecurityOrValidation() {
     var request =
         new PlacementCreateRequest(org, "Engineer", "Description", List.of(), List.of(), null, 1);
+    assertThrows(AccessDeniedException.class, () -> service.list());
     assertThrows(AccessDeniedException.class, () -> service.create(request));
     var principal = new LocalAccountPrincipal(employeeAccount);
     SecurityContextHolder.getContext()
@@ -471,6 +493,7 @@ class PlacementApiTests {
               a.setEmployee(null);
               accounts.saveAndFlush(a);
             });
+    assertThrows(AccessDeniedException.class, () -> service.list());
     assertThrows(AccessDeniedException.class, () -> service.create(request));
     assertThrows(AccessDeniedException.class, () -> options.domains());
   }

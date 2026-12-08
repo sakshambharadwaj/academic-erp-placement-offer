@@ -23,6 +23,11 @@ public class PlacementController {
     return ResponseEntity.created(URI.create("/api/placements/" + response.id())).body(response);
   }
 
+  @GetMapping
+  public java.util.List<PlacementResponse> list() {
+    return service.list();
+  }
+
   @GetMapping("/{id}")
   public PlacementResponse get(@PathVariable Long id) {
     return service.get(id);

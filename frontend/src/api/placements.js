@@ -58,3 +58,9 @@ export async function createPlacement(form) {
     throw new ApiError('The server accepted the request, but its confirmation could not be read. Verify the offer before submitting again.', 0, 'OUTCOME_UNKNOWN')
   }
 }
+
+export async function loadPlacements(signal) {
+  const response = await fetch('/api/placements', { credentials: 'include', signal })
+  if (!response.ok) throw await responseError(response)
+  return parsePlacementJson(await response.text())
+}

@@ -66,6 +66,13 @@ public class PlacementService {
   }
 
   @Transactional(readOnly = true)
+  public List<PlacementResponse> list() {
+    return placements.findAll(org.springframework.data.domain.Sort.by("id")).stream()
+        .map(PlacementResponse::from)
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
   public PlacementResponse get(Long id) {
     if (id == null || id <= 0) throw invalid("id", "Must be a positive ID.");
     return PlacementResponse.from(

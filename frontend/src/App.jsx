@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getErrorMessage, getCsrfToken } from './api/client'
 import PlacementOfferForm from './components/PlacementOfferForm'
+import PlacementOffers from './components/PlacementOffers'
 import './App.css'
 
 const initialForm = {
@@ -469,7 +470,7 @@ function App() {
           <span className="brand-mark">A</span>
           <span className="brand-copy">
             <strong>Academic ERP</strong>
-            <span>{view === 'placement' ? 'Outreach placements' : isAdmin ? 'Administration' : 'Course catalog'}</span>
+            <span>{view !== 'courses' ? 'Outreach placements' : isAdmin ? 'Administration' : 'Course catalog'}</span>
           </span>
         </a>
         <div className="topbar-actions">
@@ -484,7 +485,9 @@ function App() {
       <nav className="feature-nav" aria-label="Academic ERP sections">
         <button type="button" className="button button-quiet" aria-current={view === 'courses' ? 'page' : undefined} disabled={placementBusy || saving || !!deletingId} onClick={() => setView('courses')}>Courses</button>
         {authUser?.canCreatePlacement === true && <button type="button" className="button button-quiet" aria-current={view === 'placement' ? 'page' : undefined} disabled={placementBusy || saving || !!deletingId} onClick={() => setView('placement')}>Create placement offer</button>}
+        {authUser?.canCreatePlacement === true && <button type="button" className="button button-quiet" aria-current={view === 'offers' ? 'page' : undefined} disabled={placementBusy || saving || !!deletingId} onClick={() => setView('offers')}>View Offers</button>}
       </nav>
+      {view === 'offers' && authUser?.canCreatePlacement === true && <PlacementOffers />}
       {view === 'placement' && authUser?.canCreatePlacement === true && (
         <PlacementOfferForm
           initialValues={placementDraft?.email === authUser.email ? placementDraft.form : undefined}

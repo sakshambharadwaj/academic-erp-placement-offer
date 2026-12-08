@@ -43,6 +43,7 @@ public class SecurityConfig {
                             new AuthorizationDecision(outreach.canCreatePlacement(auth.get())))
                     .requestMatchers(
                         HttpMethod.GET,
+                        "/api/placements",
                         "/api/placements/*",
                         "/api/placement-options/organisations",
                         "/api/placement-options/domains",

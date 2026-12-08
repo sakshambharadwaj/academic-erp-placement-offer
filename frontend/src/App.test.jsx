@@ -16,6 +16,7 @@ function api({ account = { email: 'employee@example.edu', role: 'USER', hasLocal
     if (url === '/logout') { active = false; return reply({}) }
     if (url.startsWith('/api/placement-options/')) return reply(options[url.split('/').pop()])
     if (url === '/api/placements') {
+      if (!config.method || config.method === 'GET') return reply([saved])
       if (postError) { if (postError.status === 401) active = false; return reply({ code: postError.code }, postError.status) }
       return reply(saved, 201)
     }
@@ -41,6 +42,7 @@ it.each(['ADMIN', 'USER'])('shows placement navigation for capability true with 
 it.each([['ADMIN', false], ['USER', false], ['ADMIN', undefined], ['USER', 'true']])('hides placement for %s capability=%s', async (role, canCreatePlacement) => {
   const fetch = api({ account: { email: 'ordinary@example.edu', role, canCreatePlacement, hasLocalPassword: true } }); render(<App />)
   await screen.findByText('Foundations')
+  expect(screen.queryByRole('button', { name: 'View Offers' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Create placement offer' })).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Organisation *')).not.toBeInTheDocument()
   expect(fetch.mock.calls.some(([url]) => url.startsWith('/api/placement'))).toBe(false)
@@ -98,4 +100,16 @@ it('does not restore another account’s failed-auth draft', async () => {
   account.email = 'second@example.edu'
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: account.email } }); fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'test-password' } }); fireEvent.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
   await openPlacement(); expect(screen.getByLabelText('Job profile *')).toHaveValue('')
+})
+
+it('opens read-only offers and can return to the working creation form', async () => {
+  const fetch = api(); render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'View Offers' }))
+  expect(await screen.findByRole('table', { name: 'Placement offers' })).toBeInTheDocument()
+  expect(screen.getByText(saved.profile)).toBeInTheDocument()
+  expect(screen.getAllByText('Unrestricted')).toHaveLength(3)
+  expect(fetch.mock.calls.filter(([url]) => url === '/api/placements')).toHaveLength(1)
+  await openPlacement(); fill()
+  fireEvent.click(screen.getByRole('button', { name: 'Create offer', exact: true }))
+  expect(await screen.findByText('Placement #12 created')).toBeInTheDocument()
 })
