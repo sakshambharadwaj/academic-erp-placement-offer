@@ -4,7 +4,7 @@ This project contains a React frontend and a Spring Boot backend. The backend
 implements **Course Update/Delete (use case 2.3)** and **Placement Add Offer (use case 8.4)** from
 `Academic ERP Project Usecases.pdf`.
 
-The backend follows the layered package structure used by the Vehicle Service
+The Spring Boot backend uses the layered structure of the Vehicle Service
 Management starter:
 
 ```text
@@ -136,7 +136,7 @@ npm run lint
 .\mvnw.cmd test
 ```
 
-## Phase 2 security and Outreach access
+## Security and Outreach access
 
 See [the security design and demo guide](docs/phase-2-security.md) for the ER mapping,
 verified Google identity linking, current employee membership checks, revocation,
@@ -145,8 +145,8 @@ Set `OUTREACH_DEPARTMENT_ID` to a trusted department ID; the default denies acce
 The ignored `.env` can supply this value to the PowerShell launcher.
 
 `GET /api/auth/me` adds `canCreatePlacement` while preserving its existing fields.
-Phase 2 established the authorization boundary. Phase 4 now implements the
-backend offer endpoints; Phase 5 adds the capability-gated React form.
+The same Outreach authorization protects the offer endpoints and controls access
+to the React placement form and offer list.
 
 Automatic email-only account merging is disabled. A pre-existing local account
 or legacy unbound Google account requires trusted reconciliation before linking;
@@ -157,26 +157,25 @@ The [manual H2 schema extension](backend/sql/phase2-h2.sql) documents the added
 Employee/Department tables and security integration fields. Back up existing data
 before deployment. Tests use synthetic identities and an isolated in-memory DB.
 
-## Phase 3 placement persistence
+## Placement persistence
 
-The five ER entities and independent eligibility-filter persistence were introduced
-in Phase 3. See the
+The placement model uses five ER entities and independent eligibility filters. See the
 [database design, conceptual diagram, ORM and upgrade guide](docs/phase-3-persistence.md).
 Production schema scripts are under `backend/sql/phase3`; synthetic INSERT fixtures
 are isolated under `backend/src/test/resources/sql` and must not be run on live data.
 Empty selections mean unrestricted per dimension; a null minimum grade means no
 minimum. `intake` stores the positive maximum intake. Grade scale is still unspecified.
 
-## Phase 4 placement backend API
+## Placement backend API
 
 Verified Outreach employees can create offers with `POST /api/placements` and read
 `GET /api/placements/{id}`. `GET /api/placements` lists all offers in ascending ID order using the same Outreach authorization. Protected master options are available under
 `/api/placement-options/{organisations,domains,specialisations}`. See the
 [request/response contract, validation rules and error/demo guide](docs/phase-4-api.md).
 Creation requires the existing CSRF token and persists the complete offer atomically.
-The React placement form is implemented in Phase 5 below.
+The React placement form is described below.
 
-## Phase 5 placement frontend
+## Placement frontend
 
 After signing in, accounts with `canCreatePlacement: true` see **Create placement
 offer** beside **Courses**. The form uses protected master lookups, independent
@@ -195,7 +194,7 @@ Domains, Specialisations, Minimum Grade and Maximum Intake. Empty domain or
 specialisation selections and a null minimum grade display **Unrestricted**.
 The view reuses the existing DTO and does not add editing, deletion or schema changes.
 
-## Phase 6: submission and viva
+## Submission and viva
 
 See [readiness, fresh-clone setup and reproducible live checks](docs/phase6-readiness.md),
 [the viva guide](docs/viva-guide.md), [executed exception matrix](docs/phase6-exception-matrix.md),

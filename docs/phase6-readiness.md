@@ -1,7 +1,6 @@
 # Phase 6 readiness and reproducible setup
 
 Updated 8 December 2026. Audited application source: `6bae74227fd04159eea2478ae826d8c4fe94f9c7`.
-This documentation refresh changes no application source, authentication, tests or schema.
 The application includes Placement Add Offer and the read-only View Offers tab.
 
 **Conditionally ready for the viva:** all automated checks pass. On 8 December 2026, the user verified the Outreach Google-login flow in Safari: `/api/auth/me` returned `canCreatePlacement: true`, offer submission returned HTTP 201, and a separate `GET /api/placements/2` retrieved the saved offer. This is user-confirmed manual evidence, not an automated browser observation. Separate Admin and Normal User Google-login demonstrations are **not yet verified**.
